@@ -1,0 +1,756 @@
+:root {
+  --paper: #f4f6f1;
+  --ink: #17211f;
+  --dim: #4c5954;
+  --rule: #b9c2b8;
+  --red: #b9251a;
+  --blue: #1f5f86;
+  --band: 22px;
+  --time: 92px;
+  --panel: 380px;
+  font-family: "Sarabun", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+  background: #dfe6da;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+h1,
+h2,
+.year,
+#eras b {
+  font-family: "Fahkwang", sans-serif;
+  font-weight: 600;
+  line-height: 1.35;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#map {
+  position: fixed;
+  inset: 0 0 var(--time) 0;
+}
+#frame {
+  position: fixed;
+  inset: 0 0 var(--time) 0;
+  width: 100%;
+  height: calc(100% - var(--time));
+  pointer-events: none;
+}
+
+/* ---------- แผงข้อมูล ---------- */
+#panel {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  bottom: var(--time);
+  width: var(--panel);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--ink);
+}
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.title h1 {
+  flex: 1;
+  font-size: 26px;
+}
+.title h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+.title h1 span {
+  font-size: 16px;
+}
+.title .cite {
+  font-size: 15px;
+  white-space: nowrap;
+}
+#fold {
+  display: none;
+}
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#content:focus {
+  outline: none;
+}
+.year {
+  color: var(--red);
+  font-size: 20px;
+}
+.era .year {
+  font-size: 44px;
+  line-height: 1.2;
+}
+.era h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.cites {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--dim);
+  line-height: 1.5;
+}
+.places {
+  margin-top: 22px;
+}
+.places h3 {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--ink);
+}
+.places li + li {
+  border-top: 1px solid var(--rule);
+}
+.places button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 0;
+  text-align: left;
+  line-height: 1.45;
+}
+.places button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.places span {
+  font-size: 15px;
+  color: var(--dim);
+}
+.places b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* สัญลักษณ์ระดับหลักฐาน ใช้เหมือนกันทั้งในรายการและบนแผนที่ */
+.mark,
+.pin i {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-top: 5px;
+  border: 2px solid var(--red);
+  background: var(--red);
+  transform: rotate(45deg);
+}
+.mark.part,
+.pin[data-evidence="part"] i {
+  background: linear-gradient(to right, var(--red) 50%, #fff 50%);
+}
+.mark.guess,
+.pin[data-evidence="guess"] i {
+  background: #fff;
+}
+.mark.none,
+.pin[data-evidence="none"] i {
+  border: 2px solid var(--dim);
+  background: #fff;
+  transform: rotate(45deg) scale(0.6);
+}
+.mark.reg {
+  border-radius: 50%;
+  border-color: var(--ink);
+  background: var(--paper);
+  border-width: 1.5px;
+}
+.legend {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 4px 8px;
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ink);
+  font-size: 15px;
+}
+.legend dd {
+  margin: 0;
+}
+
+.back {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 6px 0 12px;
+  min-height: 40px;
+}
+.name {
+  font-size: 27px;
+}
+.lead {
+  margin-top: 4px;
+}
+.now {
+  margin: 18px 0;
+  padding: 14px 0 18px;
+  border-block: 1px solid var(--ink);
+}
+.now h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+.evidence {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.go {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 48px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.go:hover {
+  background: var(--red);
+}
+figure {
+  margin: 0 0 18px;
+}
+figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #d5dcd1;
+}
+figcaption,
+.coord {
+  font-size: 14px;
+  color: var(--dim);
+  margin-top: 6px;
+}
+.events h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.events li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+.events .cites {
+  margin-top: 2px;
+}
+
+/* ---------- ปุ่มบนแผนที่ ---------- */
+#mode,
+#tools,
+#ground {
+  position: fixed;
+  z-index: 2;
+  right: calc(var(--band) + 12px);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+#mode {
+  top: calc(var(--band) + 12px);
+  display: flex;
+}
+#mode button {
+  padding: 0 18px;
+  min-height: 48px;
+  font-weight: 600;
+}
+#mode button + button {
+  border-left: 1px solid var(--ink);
+}
+#mode [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+#tools {
+  top: calc(var(--band) + 76px);
+  display: flex;
+  flex-direction: column;
+}
+#tools button {
+  width: 46px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+#tools button + button {
+  border-top: 1px solid var(--rule);
+}
+#tools svg {
+  width: 24px;
+  height: 24px;
+}
+#tools [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+#tools button:hover:not([aria-pressed="true"]),
+#mode button:hover:not([aria-pressed="true"]) {
+  background: #e2e8dd;
+}
+body:not(.three) .only3 {
+  display: none !important;
+}
+body.three {
+  --band: 0px;
+}
+#ground {
+  top: 12px;
+  right: 230px;
+  min-height: 50px;
+  padding: 0 16px 0 40px;
+}
+#ground::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+}
+#ground[aria-pressed="true"]::before {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+#status {
+  position: fixed;
+  z-index: 2;
+  left: var(--panel);
+  bottom: var(--time);
+  padding: 2px 12px;
+  font-size: 14px;
+  background: rgb(244 246 241 / 0.88);
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+#notice {
+  position: fixed;
+  z-index: 4;
+  top: 24px;
+  left: calc(var(--panel) + (100vw - var(--panel)) / 2);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(420px, 80vw);
+  padding: 10px 16px;
+  background: var(--ink);
+  color: #fff;
+}
+body:not(.three) #notice {
+  top: 40px;
+}
+.fail {
+  max-width: 440px;
+  margin: 24px 24px 24px calc(var(--panel) + 24px);
+  padding: 16px;
+  background: var(--paper);
+}
+
+/* ---------- ป้ายสถานที่ ---------- */
+.pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px;
+  z-index: 1;
+}
+.pin i {
+  margin: 0;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.pin span {
+  position: absolute;
+  left: 30px;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 1px 6px;
+  background: rgb(244 246 241 / 0.92);
+}
+.pin.group i {
+  width: 18px;
+  height: 18px;
+}
+.pin.group span {
+  left: 36px;
+}
+.pin.group.left span {
+  left: auto;
+  right: 36px;
+}
+.pin.on {
+  z-index: 2;
+}
+.pin.on span,
+.pin:hover span {
+  background: var(--ink);
+  color: #fff;
+}
+.pin.near {
+  visibility: hidden;
+}
+
+/* ---------- แถบเวลา ---------- */
+#time {
+  position: fixed;
+  z-index: 4;
+  inset: auto 0 0 0;
+  height: var(--time);
+  display: flex;
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+#time > button {
+  flex: none;
+  width: 120px;
+  font-weight: 600;
+}
+#time > button b {
+  font-size: 13px;
+  color: var(--red);
+}
+#time > button:first-child {
+  border-right: 1px solid var(--ink);
+}
+#time > button:last-child {
+  border-left: 1px solid var(--ink);
+}
+#time > button:disabled {
+  color: #8d9891;
+  cursor: default;
+}
+#time > button:disabled b {
+  color: inherit;
+}
+#time > button:hover:enabled {
+  background: #e2e8dd;
+}
+#eras {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#eras li {
+  flex: 1 0 104px;
+}
+#eras li + li {
+  border-left: 1px solid var(--rule);
+}
+#eras button {
+  width: 100%;
+  height: 100%;
+  padding: 8px 6px;
+  text-align: center;
+  line-height: 1.35;
+}
+#eras b {
+  display: block;
+  font-size: 20px;
+  white-space: nowrap;
+}
+#eras span {
+  font-size: 14px;
+}
+#eras button:hover {
+  background: #e2e8dd;
+}
+#eras [aria-current] {
+  background: var(--red);
+  color: #fff;
+}
+#eras button:focus-visible,
+#time > button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- ของ MapLibre ---------- */
+.maplibregl-map {
+  font: inherit;
+}
+#map .maplibregl-popup {
+  z-index: 5;
+}
+#map .maplibregl-popup-content {
+  padding: 14px 16px;
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: none;
+  font-size: 15px;
+}
+#map .maplibregl-popup-content h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+#map .maplibregl-popup-content p,
+#map .maplibregl-popup-content small {
+  font-size: 14px;
+  color: var(--dim);
+}
+#map .maplibregl-popup-content li {
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+  line-height: 1.4;
+}
+#map .maplibregl-popup-content small {
+  display: block;
+}
+#map .maplibregl-popup-close-button {
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+}
+#map .maplibregl-ctrl-bottom-right {
+  right: calc(var(--band) + 4px);
+  bottom: 0;
+}
+#map .maplibregl-ctrl-scale {
+  font-family: inherit;
+  font-size: 13px;
+  border-color: var(--ink);
+  background: rgb(244 246 241 / 0.85);
+}
+#map .maplibregl-ctrl-attrib {
+  font-size: 13px;
+}
+
+/* ---------- จอแคบ ---------- */
+@media (max-width: 760px) {
+  :root {
+    --time: 76px;
+    --panel: 0px;
+  }
+  body:not(.three) {
+    --band: 0px;
+  }
+  #frame {
+    display: none;
+  }
+  #panel {
+    top: auto;
+    width: 100%;
+    height: min(46vh, 420px);
+    border-right: 0;
+    border-top: 1px solid var(--ink);
+  }
+  #panel.folded {
+    height: 54px;
+  }
+  #panel.folded #content {
+    visibility: hidden;
+  }
+  .title {
+    align-items: center;
+    padding: 5px 16px 5px 6px;
+    gap: 6px;
+  }
+  .title h1 {
+    font-size: 20px;
+  }
+  .title h1 span {
+    font-size: 14px;
+  }
+  #fold {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  #fold::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border: solid var(--ink);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-3px) rotate(45deg);
+  }
+  .folded #fold::before {
+    transform: translateY(3px) rotate(-135deg);
+  }
+  #content {
+    padding: 14px 16px;
+  }
+  .era .year {
+    font-size: 32px;
+  }
+  .name {
+    font-size: 23px;
+  }
+  #mode {
+    top: 10px;
+    left: 10px;
+    right: auto;
+  }
+  #mode button {
+    padding: 0 13px;
+  }
+  #ground {
+    top: 68px;
+    left: 10px;
+    right: auto;
+    min-height: 44px;
+  }
+  #ground::before {
+    top: 14px;
+  }
+  #tools {
+    top: 10px;
+    right: 10px;
+  }
+  #tools button {
+    width: 44px;
+    height: 44px;
+  }
+  #tools [data-tool="in"],
+  #tools [data-tool="out"] {
+    display: none;
+  }
+  #status {
+    display: none;
+  }
+  #notice,
+  body:not(.three) #notice {
+    left: 50%;
+    top: 124px;
+  }
+  #time > button {
+    width: 52px;
+    font-size: 0;
+  }
+  #time > button b {
+    font-size: 18px;
+  }
+  #eras li {
+    flex-basis: 104px;
+  }
+  #eras b {
+    font-size: 17px;
+  }
+  .fail {
+    margin: 70px 16px;
+  }
+  #map .maplibregl-ctrl-bottom-right {
+    bottom: min(46vh, 420px);
+  }
+  body:has(.folded) #map .maplibregl-ctrl-bottom-right {
+    bottom: 54px;
+  }
+}
+
+/* ---------- หน้าแหล่งอ้างอิง ---------- */
+.doc {
+  overflow: auto;
+  background: var(--paper);
+}
+.doc main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+  font-size: 17px;
+}
+.doc h1 {
+  font-size: 36px;
+  margin: 18px 0 8px;
+}
+.doc h2 {
+  font-size: 23px;
+  margin: 44px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+}
+.doc h3 {
+  font-size: 17px;
+  margin: 22px 0 4px;
+}
+.doc p + p {
+  margin-top: 10px;
+}
+.doc li {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.doc li small {
+  display: block;
+  font-size: 15px;
+  color: var(--dim);
+}
+.doc .legend {
+  font-size: 17px;
+  margin-top: 12px;
+  border: 0;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #panel {
+    transition: height 0.25s;
+  }
+}

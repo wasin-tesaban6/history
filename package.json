@@ -1,0 +1,35 @@
+{
+  "name": "chiangrai-history",
+  "version": "0.1.0",
+  "description": "แผนที่ประวัติศาสตร์เชียงราย 2D/3D ย้อนเวลาได้",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wasin-tesaban6/history.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wasin-tesaban6/history/issues"
+  },
+  "homepage": "https://github.com/wasin-tesaban6/history#readme",
+  "dependencies": {
+    "@fontsource/fahkwang": "^6.0.1",
+    "@fontsource/sarabun": "^6.0.1",
+    "maplibre-contour": "^0.2.0",
+    "maplibre-gl": "^6.23.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}

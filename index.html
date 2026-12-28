@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>เชียงราย แผนที่ย้อนเวลา</title>
+    <meta name="description" content="แผนที่ประวัติศาสตร์เชียงราย ดูได้ทั้งแผนที่ 2 มิติทั้งจังหวัดและภูมิประเทศ 3 มิติ ย้อนเวลาได้ 11 ช่วง พร้อมแหล่งอ้างอิงและระดับหลักฐานของทุกสถานที่" />
+    <meta name="theme-color" content="#f4f6f1" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="map" role="application" aria-label="แผนที่เชียงราย"></div>
+    <canvas id="frame" aria-hidden="true"></canvas>
+
+    <aside id="panel" aria-label="ข้อมูลประวัติศาสตร์">
+      <header class="title">
+        <button id="fold" type="button" aria-expanded="true" aria-controls="content"><span class="sr">ย่อหรือขยายข้อมูล</span></button>
+        <h1><a href="/">เชียงราย <span>แผนที่ย้อนเวลา</span></a></h1>
+        <a class="cite" href="/sources.html">แหล่งอ้างอิง</a>
+      </header>
+      <div id="content" tabindex="-1"></div>
+    </aside>
+
+    <div id="mode" class="seg" role="group" aria-label="รูปแบบแผนที่">
+      <button type="button" data-mode="2d">แผนที่ 2D</button>
+      <button type="button" data-mode="3d">สำรวจ 3D</button>
+    </div>
+
+    <div id="tools" role="group" aria-label="ควบคุมแผนที่">
+      <button type="button" data-tool="in" aria-label="ขยาย">+</button>
+      <button type="button" data-tool="out" aria-label="ย่อ">−</button>
+      <button type="button" data-tool="north" class="only3" aria-label="หันกลับทิศเหนือ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 9H7z" fill="#c4281c" /><path d="M12 21l5-9H7z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+      </button>
+      <button type="button" data-tool="up" class="only3" aria-label="มองจากด้านบนมากขึ้น">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h16M7 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </button>
+      <button type="button" data-tool="down" class="only3" aria-label="เอียงมองแนวราบมากขึ้น">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M7 14l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </button>
+      <button type="button" data-tool="orbit" class="only3" aria-pressed="false" aria-label="หมุนรอบจุดนี้">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 4 0 1 0 3-3.3M8 4.5v4.4h4.4" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </button>
+      <button type="button" data-tool="home" aria-label="กลับมาดูทั้งจังหวัด">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </button>
+    </div>
+
+    <button id="ground" type="button" class="only3" aria-pressed="true">ภาพดาวเทียม</button>
+    <p id="status" class="only3"></p>
+    <p id="notice" role="status" hidden></p>
+
+    <nav id="time" aria-label="ย้อนเวลา">
+      <button type="button" data-step="-1"><b aria-hidden="true">◀</b> ย้อนเวลา</button>
+      <ol id="eras"></ol>
+      <button type="button" data-step="1">เดินหน้า <b aria-hidden="true">▶</b></button>
+    </nav>
+    <noscript><p class="fail">เว็บนี้ต้องเปิด JavaScript เพื่อแสดงแผนที่ อ่านข้อมูลอ้างอิงได้ที่หน้าแหล่งอ้างอิง</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
