@@ -30,9 +30,11 @@ let models: ModelLayer;
 let pins: Pins;
 let ready = false;
 let orbiting = 0;
+let shown = "";
+let noticeTimer = 0;
 
 try {
-  map = createMap($("#map"));
+  map = createMap($("#map"), room(24));
   models = new ModelLayer();
   pins = new Pins(map, (site) => select(site, true), (group) => map.flyTo({ center: group.center, zoom: state.three ? 14.6 : 14, padding: room(0), duration: reduced.matches ? 0 : 1800 }));
   start();
@@ -43,11 +45,13 @@ try {
 }
 buildEras();
 render();
-document.body.dataset.ready = "1";
+void document.fonts.ready.then(() => centerEra(false));
+addEventListener("resize", () => centerEra(false));
 
 // ---------- แผนที่ ----------
 function start(): void {
-  map.on("load", () => {
+  // ไม่รอไทล์แผนที่โหลดครบ เน็ตช้าจะได้ใช้ปุ่มต่าง ๆ ได้ทันที
+  map.once("style.load", () => {
     map.addLayer(models);
     ready = true;
     setThree(map, state.three);
@@ -56,6 +60,8 @@ function start(): void {
     else if (state.three) home(0);
     else map.fitBounds(PROVINCE, { padding: room(24), duration: 0 });
   });
+  // เครดิตแผนที่แสดงเต็มตอนเปิดหน้า แล้วย่อเป็นปุ่ม i
+  window.setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button")?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 8000);
   const frame = $<HTMLCanvasElement>("#frame");
   const redraw = () => {
     drawFrame(frame, map, !state.three);
@@ -198,18 +204,20 @@ function buildEras(): void {
   document.querySelectorAll<HTMLButtonElement>("#time > button").forEach((b) => b.addEventListener("click", () => setEra(state.era + Number(b.dataset.step))));
 }
 
-let shown = "";
+function centerEra(smooth: boolean): void {
+  const list = $("#eras");
+  const b = list.querySelector<HTMLElement>("[aria-current]")!;
+  list.scrollTo({ left: b.offsetLeft - list.offsetLeft - list.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth && !reduced.matches ? "smooth" : "auto" });
+}
 function render(): void {
   const era = eras[state.era]!;
   document.body.classList.toggle("three", state.three);
   document.querySelectorAll<HTMLButtonElement>("#mode button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.mode === "3d") === state.three)));
   document.querySelectorAll<HTMLButtonElement>("#eras button").forEach((b, i) => {
-    if (i === state.era) {
-      b.setAttribute("aria-current", "step");
-      const list = $("#eras");
-      list.scrollTo({ left: b.offsetLeft - list.clientWidth / 2 + b.offsetWidth / 2, behavior: reduced.matches ? "auto" : "smooth" });
-    } else b.removeAttribute("aria-current");
+    if (i === state.era) b.setAttribute("aria-current", "step");
+    else b.removeAttribute("aria-current");
   });
+  centerEra(shown !== "");
   const [back, next] = document.querySelectorAll<HTMLButtonElement>("#time > button");
   back!.disabled = state.era === 0;
   next!.disabled = state.era === eras.length - 1;
@@ -237,7 +245,6 @@ function status(): void {
   $("#status").textContent = `${dms(c.lat)} เหนือ  ${dms(c.lng)} ตะวันออก${height === null ? "" : `  พื้นสูง ${Math.round(height).toLocaleString("th-TH")} ม.`}  มุมมองสูง ${far}`;
 }
 
-let noticeTimer = 0;
 function say(text: string, ms = 5000): void {
   clearTimeout(noticeTimer);
   notice.textContent = text;

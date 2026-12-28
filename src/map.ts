@@ -174,7 +174,7 @@ function style(contours: string | null): StyleSpecification {
   };
 }
 
-export function createMap(container: HTMLElement): maplibregl.Map {
+export function createMap(container: HTMLElement, padding: maplibregl.PaddingOptions): maplibregl.Map {
   let contours: string | null = null;
   try {
     const source = new mlcontour.DemSource({ url: DEM, encoding: "terrarium", maxzoom: 13, worker: true, cacheSize: 100, timeoutMs: 15000 });
@@ -187,7 +187,7 @@ export function createMap(container: HTMLElement): maplibregl.Map {
     container,
     style: style(contours),
     bounds: PROVINCE,
-    fitBoundsOptions: { padding: 40 },
+    fitBoundsOptions: { padding },
     minZoom: 6.5,
     maxZoom: 21.5,
     maxPitch: 82,

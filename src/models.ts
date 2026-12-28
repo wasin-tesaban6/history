@@ -267,7 +267,7 @@ export class ModelLayer implements CustomLayerInterface {
         const a = random() * Math.PI * 2;
         // เว้นช่องหน้ากล้องเริ่มต้นไม่ให้ต้นไม้บังอาคาร
         const front = Math.cos(a - ((90 - slot.site.view.bearing - 180) * -Math.PI) / 180);
-        if (front > 0.8 && r < 130) r = 130 + r * 0.5;
+        if (front > 0.55 && r < 130) r = 130 + r * 0.5;
         const [x, z, size] = [Math.cos(a) * r, Math.sin(a) * r, 0.75 + random() * 0.5];
         const h = this.map.queryTerrainElevation(this.lngLat(slot, x, z)) ?? base;
         mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, h - base, z), q.setFromAxisAngle(up, random() * 6.28), new THREE.Vector3(size, size, size)));

@@ -65,7 +65,7 @@ export class Pins {
       return { site, marker, node, label };
     });
     map.on("move", this.queue);
-    map.on("load", this.queue);
+    map.on("resize", this.queue);
     map.on("idle", this.queue);
   }
 
