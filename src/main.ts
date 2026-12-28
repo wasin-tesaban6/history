@@ -6,7 +6,7 @@ import "@fontsource/sarabun/thai-600.css";
 import "@fontsource/sarabun/latin-600.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
-import { Popup, type Map as MapLibreMap } from "maplibre-gl";
+import { MercatorCoordinate, Popup, type Map as MapLibreMap } from "maplibre-gl";
 import { eras } from "./data/eras";
 import { sites, type Site } from "./data/sites";
 import { applyView, createMap, PROVINCE, setThree } from "./map";
@@ -34,7 +34,7 @@ let shown = "";
 let noticeTimer = 0;
 
 try {
-  map = createMap($("#map"), room(24));
+  map = createMap($("#map"), provinceCamera());
   models = new ModelLayer();
   pins = new Pins(map, (site) => select(site, true), (group) => map.flyTo({ center: group.center, zoom: state.three ? 14.6 : 14, padding: room(0), duration: reduced.matches ? 0 : 1800 }));
   start();
@@ -57,8 +57,7 @@ function start(): void {
     setThree(map, state.three);
     sync();
     if (state.site) fly(state.site, 0);
-    else if (state.three) home(0);
-    else map.fitBounds(PROVINCE, { padding: room(24), duration: 0 });
+    else home(0);
   });
   // เครดิตแผนที่แสดงเต็มตอนเปิดหน้า แล้วย่อเป็นปุ่ม i
   window.setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button")?.dispatchEvent(new MouseEvent("click", { bubbles: true })), 8000);
@@ -105,13 +104,23 @@ function start(): void {
   };
 }
 
-/** ระยะที่แผงข้อมูลและแถบเวลาบังแผนที่อยู่ */
+/** ระยะที่แผงข้อมูลบังแผนที่อยู่ นับจากขอบของแผนที่ซึ่งจบเหนือแถบเวลา */
 function room(extra: number) {
   const p = panel.getBoundingClientRect();
-  const t = $("#time").getBoundingClientRect();
-  const bottom = innerHeight - t.top + extra;
-  if (narrow.matches) return { left: extra, right: extra, top: 64 + extra, bottom: Math.max(bottom, innerHeight - p.top + extra) };
-  return { left: p.right + extra, right: 70 + extra, top: extra + 24, bottom };
+  const height = $("#map").clientHeight;
+  if (narrow.matches) return { left: extra, right: extra, top: 60 + extra, bottom: Math.max(extra, height - p.top + extra) };
+  return { left: p.right + extra, right: 60 + extra, top: extra + 24, bottom: extra };
+}
+
+/** ซูมที่เห็นทั้งจังหวัดพอดีในพื้นที่ว่าง */
+function provinceCamera() {
+  const padding = room(24);
+  const [a, b] = PROVINCE.map((c) => MercatorCoordinate.fromLngLat(c)) as [MercatorCoordinate, MercatorCoordinate];
+  const box = $("#map");
+  const w = Math.max(120, box.clientWidth - padding.left - padding.right);
+  const h = Math.max(120, box.clientHeight - padding.top - padding.bottom);
+  const zoom = Math.log2(Math.min(w / (b.x - a.x), h / (a.y - b.y)) / 512);
+  return { center: new MercatorCoordinate((a.x + b.x) / 2, (a.y + b.y) / 2).toLngLat(), zoom, padding };
 }
 
 function fly(site: Site, duration = 2600): void {
@@ -126,12 +135,10 @@ function fly(site: Site, duration = 2600): void {
 }
 
 function home(duration = 2200): void {
+  const camera = provinceCamera();
   const time = reduced.matches ? 0 : duration;
-  const padding = room(state.three ? 0 : 24);
-  const camera = map.cameraForBounds(PROVINCE, { padding: room(24) });
-  if (!camera?.center) return;
-  if (state.three) map.flyTo({ center: [99.92, 19.86], zoom: (camera.zoom ?? 8) + 0.75, pitch: 58, bearing: -12, padding, duration: time });
-  else map.fitBounds(PROVINCE, { padding, pitch: 0, bearing: 0, duration: time });
+  if (state.three) map.flyTo({ ...camera, zoom: camera.zoom + 0.12, pitch: 55, bearing: -12, duration: time });
+  else map.flyTo({ ...camera, pitch: 0, bearing: 0, duration: time });
 }
 
 function sync(): void {

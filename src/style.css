@@ -570,8 +570,10 @@ body:not(.three) #notice {
   right: calc(var(--band) + 4px);
   bottom: 0;
 }
-.three #map .maplibregl-ctrl-bottom-right {
-  bottom: 26px;
+@media (min-width: 761px) {
+  .three #map .maplibregl-ctrl-bottom-right {
+    bottom: 26px;
+  }
 }
 #map .maplibregl-ctrl-scale {
   font-family: inherit;

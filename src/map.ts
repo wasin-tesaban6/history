@@ -174,7 +174,7 @@ function style(contours: string | null): StyleSpecification {
   };
 }
 
-export function createMap(container: HTMLElement, padding: maplibregl.PaddingOptions): maplibregl.Map {
+export function createMap(container: HTMLElement, camera: { center: maplibregl.LngLat; zoom: number }): maplibregl.Map {
   let contours: string | null = null;
   try {
     const source = new mlcontour.DemSource({ url: DEM, encoding: "terrarium", maxzoom: 13, worker: true, cacheSize: 100, timeoutMs: 15000 });
@@ -186,8 +186,8 @@ export function createMap(container: HTMLElement, padding: maplibregl.PaddingOpt
   const map = new maplibregl.Map({
     container,
     style: style(contours),
-    bounds: PROVINCE,
-    fitBoundsOptions: { padding },
+    center: camera.center,
+    zoom: camera.zoom,
     minZoom: 6.5,
     maxZoom: 21.5,
     maxPitch: 82,
@@ -239,6 +239,7 @@ export function applyView(map: maplibregl.Map, view: View): void {
   show("wall3d", three && year >= 1871 && year < 2347);
   show("building", three && present);
   show("border", !past3d);
+  map.setPaintProperty("border", "line-color", sat ? "#ffffff" : "#17211f");
   show("moat", !sat && year >= 1871);
   show("ground", past3d);
   map.setPaintProperty("water", "fill-color", past3d ? "#5d8088" : "#7db4d2");
